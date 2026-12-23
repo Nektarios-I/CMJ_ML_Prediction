@@ -1,4 +1,4 @@
-﻿# Python cache
+# Python cache
 __pycache__/
 *.py[cod]
 
@@ -25,3 +25,8 @@ outputs/figures/*.png
 # OS files
 Thumbs.db
 .DS_Store
+
+# Real athlete data never goes in Git
+data/private/
+data/raw/
+data/processed/

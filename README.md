@@ -1,4 +1,4 @@
-﻿# CMJ_ML_Prediction
+# CMJ_ML_Prediction
 
 > A second-year undergraduate freelance Machine Learning project for predicting Countermovement Jump (CMJ) performance from biomechanical features.
 
@@ -19,10 +19,15 @@ The pipeline combines:
 - 🌲 focused tuning of a best-performing estimator (Random Forest)
 - 📈 diagnostic visualizations (learning curve, validation curve, feature importance, PDP, residuals)
 
+## Data
+
+The original measurements came from real athletes and are **not published**. `data/sample/synthetic_features.csv` is **synthetic**: random values that only let the code run. Scores you get from it do not reflect the original study.
+
+The figures below and the saved notebook outputs come from the original private dataset (44 jumps: 33 for training, 11 for testing), so rerunning the code here will not reproduce them.
+
 ## Visual Gallery
 
 ![Project Pipeline](assets/screenshots/pipeline_overview.png)
-![Model Comparison](assets/screenshots/model_comparison_metrics.png)
 ![Random Forest Feature Importance](assets/screenshots/random_forest_importance.png)
 ![Prediction Error Plot](assets/screenshots/prediction_error_plot.png)
 ![PDP Example](assets/screenshots/pdp_example.png)
@@ -115,7 +120,8 @@ flowchart LR
 |-- scripts/
 |   |-- train_all_models.py
 |   |-- train_random_forest.py
-|   `-- analyze_random_forest.py
+|   |-- analyze_random_forest.py
+|   `-- make_synthetic_sample.py
 |-- src/jump_regressor/
 |   |-- config.py
 |   |-- data.py
@@ -125,10 +131,7 @@ flowchart LR
 |   |-- plotting.py
 |   `-- training.py
 |-- data/
-|   |-- processed/features_round.csv
-|   `-- raw/
-|       |-- db (1).csv
-|       `-- db2.csv
+|   `-- sample/synthetic_features.csv
 |-- notebooks/
 |   `-- Graphs_MLP.ipynb
 |-- outputs/
