@@ -1,187 +1,51 @@
-# CMJ_ML_Prediction
+<div align="center">
 
-> A second-year undergraduate freelance Machine Learning project for predicting Countermovement Jump (CMJ) performance from biomechanical features.
+# Countermovement Jump Prediction
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML-orange.svg)](https://scikit-learn.org/)
-[![Status](https://img.shields.io/badge/Status-Research%20Workflow-green.svg)](.)
+**Eleven regression models compared on a small biomechanics dataset, and the best one explained.**
 
-## Project Overview
+<img alt="Python: 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white">
+<img alt="scikit-learn: regression" src="https://img.shields.io/badge/scikit--learn-regression-F7931E?style=flat-square&logo=scikitlearn&logoColor=white">
+<img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-1a7f37?style=flat-square">
 
-This repository implements a full supervised regression workflow to predict jump outcome (`y`) using engineered kinematic/biomechanical variables.
+[How it works](#how-it-works) · [Findings](#findings) · [Quick start](#quick-start)
 
-The pipeline combines:
+</div>
 
-- 📥 data preprocessing aligned with the reference study
-- 🧠 feature selection using Lasso
-- ⚙️ hyperparameter optimization through Grid Search + Cross-Validation
-- 📊 multi-model benchmarking and detailed error analysis
-- 🌲 focused tuning of a best-performing estimator (Random Forest)
-- 📈 diagnostic visualizations (learning curve, validation curve, feature importance, PDP, residuals)
+A second-year freelance project, and the start of my work on jump analysis. It continues in [Standing Long Jump Prediction](https://github.com/Nektarios-I/SLJ_Prediction_Showcase).
 
-## Data
+## How it works
 
-The original measurements came from real athletes and are **not published**. `data/sample/synthetic_features.csv` is **synthetic**: random values that only let the code run. Scores you get from it do not reflect the original study.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+  <img alt="44 jumps are split and scaled, Lasso selects features, eleven regressors are tuned and tested, and the random forest is tuned further and explained." src="assets/architecture-light.svg" width="100%">
+</picture>
 
-The figures below and the saved notebook outputs come from the original private dataset (44 jumps: 33 for training, 11 for testing), so rerunning the code here will not reproduce them.
+## Findings
 
-## Visual Gallery
+| What drives the prediction | Where it is wrong |
+|---|---|
+| <img alt="Random forest feature importance" src="assets/screenshots/random_forest_importance.png" width="400"> | <img alt="Residuals against predicted values" src="assets/screenshots/prediction_error_plot.png" width="400"> |
 
-![Project Pipeline](assets/screenshots/pipeline_overview.png)
-![Random Forest Feature Importance](assets/screenshots/random_forest_importance.png)
-![Prediction Error Plot](assets/screenshots/prediction_error_plot.png)
-![PDP Example](assets/screenshots/pdp_example.png)
+One feature, `h`, carries about 80% of the random forest's importance; the rest add little. With only 44 jumps, treat these figures as exploratory.
 
-## Methodology
-
-### 1. Preprocess the Data 
-
-1. Load data from CSV and extract input features.
-2. Split dataset into Train/Test (`75% / 25%`).
-3. Normalize train features: subtract mean, divide by standard deviation.
-4. Normalize test features using train statistics only.
-
-### 2. Lasso Feature Selection
-
-- Use Lasso (L1 regularization) to enforce sparsity.
-- Features with near-zero coefficients are removed.
-- Reduced feature space is used by all downstream regressors.
-
-### 3. Grid Search + Cross-Validation 
-
-- Define multiple candidate regressors.
-- Tune model-specific hyperparameters with `GridSearchCV`.
-- Evaluate via cross-validation using metrics such as MAE, MSE, and `R²`.
-
-### 4. Train Multiple Regression Models 
-
-Models explored include:
-
-- MLP Regressor
-- Random Forest Regressor
-- Gradient Boosting Regressor
-- SVR
-- Linear Regression
-- Ridge
-- ElasticNet
-- LassoLars
-- Bayesian Ridge
-- Tweedie Regressor
-- SGD Regressor
-
-### 5. Model Evaluation
-
-Each model is evaluated on the held-out test set with:
-
-- Bias and confidence bounds
-- MAE and dispersion
-- RMSE
-- `R²`
-- MAPE
-- Kendall's tau between prediction center and absolute error
-
-### 6. Best-Model Focused Training 
-
-After benchmarking, the selected estimator is trained with an extended search space for improved performance and interpretability.
-
-### 7. Graphs and Diagnostics 
-
-The notebook and scripts provide:
-
-- Validation Curves
-- Learning Curves
-- Impurity-based and Permutation Feature Importance
-- Correlation clustering / multicollinearity analysis
-- Prediction Error Display
-- Partial Dependence Plots (1-way and 2-way)
-
-## Workflow Diagram
-
-```mermaid
-flowchart LR
-	A[Load CSV Data] --> B[Train/Test Split]
-	B --> C[Normalize Features]
-	C --> D[Lasso Feature Selection]
-	D --> E[Model Zoo]
-	E --> F[Grid Search CV]
-	F --> G[Test Set Evaluation]
-	G --> H[Best Model Selection]
-	H --> I[Focused Retraining]
-	I --> J[Interpretability Plots]
-```
-
-## Repository Structure
-
-```text
-.
-|-- Best_Model.py
-|-- Final.py
-|-- Graphs.py
-|-- scripts/
-|   |-- train_all_models.py
-|   |-- train_random_forest.py
-|   |-- analyze_random_forest.py
-|   `-- make_synthetic_sample.py
-|-- src/jump_regressor/
-|   |-- config.py
-|   |-- data.py
-|   |-- feature_selection.py
-|   |-- metrics.py
-|   |-- models.py
-|   |-- plotting.py
-|   `-- training.py
-|-- data/
-|   `-- sample/synthetic_features.csv
-|-- notebooks/
-|   `-- Graphs_MLP.ipynb
-|-- outputs/
-|   |-- figures/
-|   `-- models/
-|-- assets/
-|   `-- screenshots/
-|-- requirements.txt
-`-- .gitignore
-```
-
-## Setup
+## Quick start
 
 ```bash
+git clone https://github.com/Nektarios-I/CMJ_ML_Prediction.git
+cd CMJ_ML_Prediction
 pip install -r requirements.txt
+
+python Best_Model.py    # compare all models (slow: tunes every model)
+python Final.py         # tune the random forest
+python Graphs.py        # diagnostic plots
 ```
 
-## Run
+> [!NOTE]
+> The athletes' measurements are private. The included [sample](data/sample) is random synthetic data that lets the code run, so its scores mean nothing. The figures above come from the original data.
 
-Train and benchmark all models:
+The code is in [`src/jump_regressor`](src/jump_regressor), and the original analysis is in the [notebook](notebooks/Graphs_MLP.ipynb).
 
-```bash
-python Best_Model.py
-```
+## License
 
-Train and tune Random Forest with extended grid:
-
-```bash
-python Final.py
-```
-
-Run analysis/plot script:
-
-```bash
-python Graphs.py
-```
-
-## Current Output Artifacts
-
-- Saved models: `outputs/models/*_Final.sav`
-- Saved figures: `outputs/figures/*.png`
-
-## Reproducibility Notes
-
-- Fixed random seed (`random_state = 42`) is used across major training steps.
-- Test normalization always uses train-set statistics.
-- Legacy top-level scripts (`Best_Model.py`, `Final.py`, `Graphs.py`) are preserved as compatibility wrappers to the modular implementation.
-
-## Author
-
-**Nektarios-I**  
-Freelance ML project (Undergraduate, Year 2)
-
+[Apache 2.0](LICENSE)
