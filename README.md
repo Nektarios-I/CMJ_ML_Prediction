@@ -46,6 +46,24 @@ python Graphs.py        # diagnostic plots
 
 The code is in [`src/jump_regressor`](src/jump_regressor), and the original analysis is in the [notebook](notebooks/Graphs_MLP.ipynb).
 
+## The models
+
+| Family | Models |
+|---|---|
+| Linear | Linear, Ridge, ElasticNet, Lasso (LARS), Bayesian Ridge, Tweedie, SGD |
+| Trees | Random forest, gradient boosting |
+| Other | Support vector machine, neural network |
+
+- **Same rules for all.** Every model gets the same features, the same 25% test set and the same 5-fold search for the lowest average error.
+- **Fewer inputs first.** Lasso removes features that add nothing, which matters when there are more columns than the data can support.
+- **A deeper search for the finalist.** The random forest is tuned again over 216 combinations.
+
+## What I learned
+
+- **Too little data beats clever models.** With 44 jumps, a different random split can change the ranking.
+- **Split by person, not by jump.** Here the test set is drawn at random, so jumps of one athlete can be on both sides, which can make results look better than they are. In [Standing Long Jump Prediction](https://github.com/Nektarios-I/SLJ_Prediction_Showcase) I fixed this: every athlete in the test set is new to the model.
+- **Explain before you trust.** The importance chart shows that the forest is mostly one feature, which a score alone would have hidden.
+
 ## License
 
 [Apache 2.0](LICENSE)
